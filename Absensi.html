@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Absensi Rapat OSIS</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: ui-rounded, "SF Pro Rounded", system-ui, sans-serif;
+    }
+    body {
+      background: linear-gradient(135deg, #e0f2fe, #f0f9ff);
+      padding: 20px;
+    }
+    .container {
+      max-width: 500px;
+      margin: 0 auto;
+      background: white;
+      padding: 28px;
+      border-radius: 24px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+    }
+    h2 {
+      text-align: center;
+      color: #0f172a;
+      margin-bottom: 24px;
+    }
+    label {
+      display: block;
+      margin-top: 16px;
+      font-weight: 700;
+      color: #334155;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 14px;
+      margin-top: 8px;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      font-size: 15px;
+      outline: none;
+    }
+    textarea {
+      height: 90px;
+      resize: vertical;
+    }
+
+    .status-box {
+      display: flex;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .status-btn {
+      flex: 1;
+      padding: 14px;
+      border: none;
+      border-radius: 14px;
+      font-weight: 700;
+      font-size: 15px;
+      cursor: pointer;
+      color: white;
+      opacity: 0.6;
+      transition: 0.2s;
+    }
+    .status-btn.active {
+      opacity: 1;
+      transform: scale(1.03);
+    }
+    .masuk { background: #22c55e; }
+    .izin { background: #eab308; }
+    .sakit { background: #ef4444; }
+
+    .kirim-btn {
+      width: 100%;
+      margin-top: 28px;
+      padding: 16px;
+      background: #38bdf8;
+      color: white;
+      border: none;
+      border-radius: 16px;
+      font-size: 17px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .pesan {
+      margin-top: 16px;
+      text-align: center;
+      font-weight: 700;
+      display: none;
+    }
+    .sukses { color: #16a34a; }
+    .gagal { color: #dc2626; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Absensi Rapat OSIS</h2>
+
+    <label>Nama Lengkap</label>
+    <input type="text" id="nama" placeholder="Nama kamu">
+
+    <label>Jabatan</label>
+    <select id="jabatan">
+      <option value="">-- Pilih Jabatan --</option>
+      <option>KETUA</option>
+      <option>WAKIL</option>
+      <option>SEKRETARIS</option>
+      <option>BENDAHARA</option>
+      <option>Sekbid 1</option>
+      <option>Sekbid 2</option>
+      <option>Sekbid 3</option>
+      <option>Sekbid 4</option>
+      <option>Sekbid 5</option>
+      <option>Sekbid 6</option>
+      <option>Sekbid 7</option>
+    </select>
+
+    <label>Status Kehadiran</label>
+    <div class="status-box">
+      <button class="status-btn masuk" data-status="Masuk" onclick="pilihStatus(this)">Masuk</button>
+      <button class="status-btn izin" data-status="Izin" onclick="pilihStatus(this)">Izin</button>
+      <button class="status-btn izin" data-status="Izin" onclick="pilihStatus(this)">Izin</button>
+      <button class="status-btn sakit" data-status="Sakit" onclick="pilihStatus(this)">Sakit</button>
+    </div>
+
+    <div id="kolomAlasan" style="display:none;">
+      <label>Alasan</label>
+      <textarea id="alasan" placeholder="Tulis alasan kamu..."></textarea>
+    </div>
+
+    <button class="kirim-btn" onclick="kirimData()">Kirim Absensi</button>
+    <div class="pesan" id="pesan"></div>
+  </div>
+
+  <script>
+    const URL_SCRIPT = "https://script.google.com/macros/s/AKfycbwfwJ38Bven7P5jPFN_4NwUq_XzU_yJBVaFOg1lzOFJdOOONk5e3DJDcTY-q2xHLEmx/exec";
+let statusTerpilih = "";
+
+function pilihStatus(btn) {
+  document.querySelectorAll(".status-btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  statusTerpilih = btn.dataset.status;
+
+  document.getElementById("kolomAlasan").style.display =
+    (statusTerpilih === "Izin" || statusTerpilih === "Sakit") ? "block" : "none";
+}
+
+async function kirimData() {
+  const nama = document.getElementById('nama').value.trim();
+  const jabatan = document.getElementById('jabatan').value;
+  const alasan = document.getElementById('alasan').value.trim();
+  const pesan = document.getElementById('pesan');
+
+  if (!nama || !jabatan || !statusTerpilih) {
+    pesan.textContent = "Isi dulu semua kolom ya!";
+    pesan.className = "pesan gagal";
+    pesan.style.display = "block";
+    return;
+  }
+
+  const data = {
+    nama: nama,
+    jabatan: jabatan,
+    status: statusTerpilih,
+    alasan: alasan
+  };
+
+  try {
+    const res = await fetch(URL_SCRIPT, {
+      method: "POST",
+      headers: {
+        "Content-Type": "text/plain;charset=utf-8"
+      },
+      body: JSON.stringify(data)
+    });
+
+    const hasil = await res.json();
+
+    if (hasil.sukses) {
+      pesan.textContent = "Berhasil! Absensi kamu sudah terkirim";
+      pesan.className = "pesan sukses";
+
+      document.getElementById('nama').value = "";
+      document.getElementById('jabatan').value = "";
+      document.getElementById('alasan').value = "";
+      document.getElementById('kolomAlasan').style.display = "none";
+      document.querySelectorAll(".status-btn").forEach(b => b.classList.remove("active"));
+      statusTerpilih = "";
+    } else {
+      pesan.textContent = "❌ " + hasil.pesan;
+      pesan.className = "pesan gagal";
+    }
+
+  } catch (err) {
+    pesan.textContent = "Gagal kirim, coba lagi ya";
+    pesan.className = "pesan gagal";
+  }
+
+  pesan.style.display = "block";
+}
+
+  </script>
+</body>
+</html>
