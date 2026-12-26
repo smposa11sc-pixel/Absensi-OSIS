@@ -492,50 +492,73 @@
 
     window.addEventListener('scroll', updateParallax, { passive: true });
 
-    const URL_SCRIPT = "https://script.google.com/macros/s/AKfycbzxLnUl46tQmdL0Q91_l2_4rdKI8S5O6yhCVOFQLq3zkSEPSb8svolYUHHn8kVDpU4/exec";
+    const URL_SCRIPT = "https://script.google.com/macros/s/AKfycbwsbJ35wyeuAa_hoPtykhP4atIp23zCOFFLQSYByz96HB1YbG3Z8WdJOA9NB5z3FVni/exec";
+    const ID_RAPAT = "RAPAT-OSIS-UTAMA";
     let statusTerpilih = "";
+    let sedangMengirim = false;
+
+    function tampilkanPesan(teks, tipe) {
+      const pesan = document.getElementById('pesan');
+      pesan.textContent = teks;
+      pesan.className = `pesan ${tipe}`;
+      pesan.style.display = "block";
+    }
 
     function pilihStatus(btn) {
       document.querySelectorAll(".status-btn").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
       statusTerpilih = btn.dataset.status;
 
-      document.getElementById("kolomAlasan").style.display =
-        (statusTerpilih === "Izin" || statusTerpilih === "Sakit") ? "block" : "none";
+      const perluAlasan = (statusTerpilih === "Izin" || statusTerpilih === "Sakit");
+      document.getElementById("kolomAlasan").style.display = perluAlasan ? "block" : "none";
+
+      if (!perluAlasan) {
+        document.getElementById("alasan").value = "";
+      }
+    }
+
+    function buatRequestId() {
+      if (window.crypto && typeof window.crypto.randomUUID === "function") {
+        return window.crypto.randomUUID();
+      }
+      return "req-" + Date.now() + "-" + Math.random().toString(36).slice(2, 10);
     }
 
     async function kirimData() {
+      if (sedangMengirim) return;
+
       const nama = document.getElementById('nama').value.trim();
       const jabatan = document.getElementById('jabatan').value;
-      const alasan = document.getElementById('alasan').value.trim();
-      const pesan = document.getElementById('pesan');
+      const alasanInput = document.getElementById('alasan');
+      const alasan = statusTerpilih === "Masuk" ? "" : alasanInput.value.trim();
       const btnKirim = document.getElementById('btnKirim');
       const btnText = document.getElementById('btnText');
 
       if (!nama || !jabatan || !statusTerpilih) {
-        pesan.textContent = "Isi dulu semua kolom ya!";
-        pesan.className = "pesan gagal";
-        pesan.style.display = "block";
+        tampilkanPesan("Isi dulu semua kolom ya!", "gagal");
         return;
       }
 
       if ((statusTerpilih === "Izin" || statusTerpilih === "Sakit") && !alasan) {
-        pesan.textContent = "Alasan wajib diisi!";
-        pesan.className = "pesan gagal";
-        pesan.style.display = "block";
+        tampilkanPesan("Alasan wajib diisi untuk Izin atau Sakit!", "gagal");
+        alasanInput.focus();
         return;
       }
 
+      sedangMengirim = true;
       btnKirim.disabled = true;
       btnKirim.classList.add("loading");
       btnText.textContent = "Mengirim...";
-      pesan.style.display = "none";
+      document.getElementById('pesan').style.display = "none";
 
       const data = {
+        requestId: buatRequestId(),
+        idRapat: ID_RAPAT,
         nama: nama,
         jabatan: jabatan,
         status: statusTerpilih,
-        alasan: alasan
+        alasan: alasan,
+        waktuKlien: new Date().toISOString()
       };
 
       try {
@@ -547,31 +570,41 @@
           body: JSON.stringify(data)
         });
 
-        const hasil = await res.json();
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+
+        const rawText = await res.text();
+        let hasil;
+        try {
+          hasil = JSON.parse(rawText);
+        } catch (parseErr) {
+          throw new Error("Respons server bukan JSON yang valid");
+        }
+
+        if (!hasil || typeof hasil !== "object" || typeof hasil.sukses !== "boolean") {
+          throw new Error("Struktur respons server tidak sesuai");
+        }
 
         if (hasil.sukses) {
-          pesan.textContent = "Berhasil! Absensi kamu sudah terkirim";
-          pesan.className = "pesan sukses";
+          tampilkanPesan(hasil.pesan || "Berhasil! Absensi kamu sudah terkirim", "sukses");
 
           document.getElementById('nama').value = "";
           document.getElementById('jabatan').value = "";
-          document.getElementById('alasan').value = "";
+          alasanInput.value = "";
           document.getElementById('kolomAlasan').style.display = "none";
           document.querySelectorAll(".status-btn").forEach(b => b.classList.remove("active"));
           statusTerpilih = "";
         } else {
-          pesan.textContent = hasil.pesan;
-          pesan.className = "pesan gagal";
+          tampilkanPesan(hasil.pesan || "Pengiriman ditolak oleh server.", "gagal");
         }
-
       } catch (err) {
-        pesan.textContent = "Gagal kirim, coba lagi ya";
-        pesan.className = "pesan gagal";
+        tampilkanPesan("Gagal kirim, periksa koneksi atau respons server lalu coba lagi ya", "gagal");
       } finally {
+        sedangMengirim = false;
         btnKirim.disabled = false;
         btnKirim.classList.remove("loading");
         btnText.textContent = "Kirim Absensi";
-        pesan.style.display = "block";
       }
     }
   </script>
