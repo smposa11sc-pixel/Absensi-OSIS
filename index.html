@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Absensi Rapat OSIS</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: ui-rounded, "SF Pro Rounded", "SF Pro Text", system-ui, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: linear-gradient(135deg, #fde2e4, #e0f4ff);
+      min-height: 100vh;
+      padding: 28px 20px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    .parallax-bg {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 150vh;
+      pointer-events: none;
+      will-change: transform, background-position;
+    }
+
+    /* LAPISAN 1: KOTAK-KOTAK HALUS */
+    .bg-grid {
+      z-index: -3;
+      height: 100vh;
+      background-image:
+        linear-gradient(to right, rgba(203, 213, 225, 0.35) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(203, 213, 225, 0.35) 1px, transparent 1px);
+      background-size: 24px 24px;
+      animation: geser 40s linear infinite;
+    }
+
+    @keyframes geser {
+      0% { background-position: 0 0; }
+      100% { background-position: 120px 120px; }
+    }
+
+    /* LAPISAN 2: AURORA UI (PENDAR CAHAYA LEMBUT BERGERAK PERLAHAN) */
+    .bg-aurora {
+      z-index: -2;
+      height: 100vh;
+      background-image:
+        radial-gradient(circle at 15% 20%, rgba(56, 189, 248, 0.34), transparent 45%),
+        radial-gradient(circle at 82% 25%, rgba(167, 139, 250, 0.28), transparent 46%),
+        radial-gradient(circle at 55% 78%, rgba(45, 212, 191, 0.28), transparent 48%),
+        radial-gradient(circle at 20% 85%, rgba(244, 114, 182, 0.22), transparent 42%);
+      background-size: 160% 160%;
+      filter: blur(18px);
+      animation: auroraBergerak 26s ease-in-out infinite alternate;
+    }
+
+    @keyframes auroraBergerak {
+      0% {
+        background-position: 0% 0%;
+      }
+      50% {
+        background-position: 100% 35%;
+      }
+      100% {
+        background-position: 25% 100%;
+      }
+    }
+
+    /* LAPISAN 3: CAHAYA PARALAKS SAAT SCROLL */
+    .bg-glow {
+      z-index: -1;
+      background-image:
+        radial-gradient(circle at 15% 20%, rgba(56, 189, 248, 0.2), transparent 35%),
+        radial-gradient(circle at 85% 45%, rgba(125, 211, 252, 0.2), transparent 40%),
+        radial-gradient(circle at 30% 80%, rgba(56, 189, 248, 0.14), transparent 38%);
+    }
+
+    /* CONTAINER GLOSSY + AURORA SURFACE */
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 500px;
+      margin: 0 auto;
+      background: rgba(255, 255, 255, 0.68);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      padding: 30px 26px;
+      border-radius: 28px;
+      border: 1px solid rgba(255, 255, 255, 0.78);
+      box-shadow:
+        0 16px 38px rgba(15, 23, 42, 0.14),
+        0 0 28px rgba(167, 139, 250, 0.12),
+        inset 0 2px 2px rgba(255, 255, 255, 0.92),
+        inset 0 -2px 5px rgba(186, 230, 253, 0.35);
+      overflow: hidden;
+    }
+
+    .container::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -50%;
+      width: 200%;
+      height: 45%;
+      background: linear-gradient(
+        to bottom,
+        rgba(255, 255, 255, 0.55),
+        transparent
+      );
+      pointer-events: none;
+    }
+
+    h2 {
+      text-align: center;
+      color: #0f172a;
+      margin-bottom: 26px;
+      font-weight: 800;
+      position: relative;
+      z-index: 1;
+    }
+
+    label {
+      display: block;
+      margin-top: 18px;
+      font-weight: 700;
+      color: #334155;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* INPUT, SELECT & TEXTAREA GLOSSY */
+    input, select, textarea {
+      width: 100%;
+      padding: 15px 16px;
+      margin-top: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      border-radius: 16px;
+      font-size: 15px;
+      outline: none;
+      background: rgba(255, 255, 255, 0.78);
+      color: #1e293b;
+      box-shadow:
+        inset 0 2px 3px rgba(255, 255, 255, 0.92),
+        inset 0 -2px 4px rgba(186, 230, 253, 0.25),
+        0 4px 10px rgba(163, 177, 198, 0.2);
+      transition: 0.2s;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* HILANGKAN PANAH DROPDOWN PADA PILIH JABATAN */
+    select {
+      appearance: none;
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      background-image: none;
+      cursor: pointer;
+    }
+
+    select::-ms-expand {
+      display: none;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: #7dd3fc;
+      box-shadow:
+        inset 0 2px 3px rgba(255, 255, 255, 0.95),
+        inset 0 -2px 4px rgba(186, 230, 253, 0.3),
+        0 0 0 3px rgba(56, 189, 248, 0.25),
+        0 0 18px rgba(56, 189, 248, 0.32),
+        0 0 26px rgba(167, 139, 250, 0.22);
+    }
+
+    textarea {
+      height: 90px;
+      resize: vertical;
+    }
+
+    .status-box {
+      display: flex;
+      gap: 10px;
+      margin-top: 12px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* TOMBOL STATUS LEBIH UNIK, BERWARNA & ACTIVE GLOW EFFECT */
+    .status-btn {
+      flex: 1;
+      padding: 15px 10px;
+      border: 1.5px solid rgba(255, 255, 255, 0.65);
+      border-radius: 18px;
+      font-weight: 800;
+      font-size: 14.5px;
+      cursor: pointer;
+      color: white;
+      opacity: 0.78;
+      transition: all 0.22s ease;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.16);
+    }
+
+    .status-btn::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.95);
+      box-shadow: 0 0 8px rgba(255, 255, 255, 0.9);
+      flex-shrink: 0;
+    }
+
+    .status-btn::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 48%;
+      background: linear-gradient(to bottom, rgba(255, 255, 255, 0.45), transparent);
+      pointer-events: none;
+    }
+
+    .status-btn:hover {
+      opacity: 0.95;
+      transform: translateY(-1px);
+    }
+
+    .status-btn.active {
+      opacity: 1;
+      transform: translateY(-2px) scale(1.02);
+      border-color: #ffffff;
+    }
+
+    @keyframes glowMasuk {
+      0%, 100% {
+        box-shadow:
+          0 10px 22px rgba(34, 197, 94, 0.5),
+          0 0 16px rgba(45, 212, 191, 0.55),
+          0 0 28px rgba(34, 197, 94, 0.35),
+          inset 0 2px 2px rgba(255, 255, 255, 0.65);
+      }
+      50% {
+        box-shadow:
+          0 12px 26px rgba(34, 197, 94, 0.65),
+          0 0 22px rgba(45, 212, 191, 0.8),
+          0 0 38px rgba(34, 197, 94, 0.5),
+          inset 0 2px 2px rgba(255, 255, 255, 0.75);
+      }
+    }
+
+    @keyframes glowIzin {
+      0%, 100% {
+        box-shadow:
+          0 10px 22px rgba(245, 158, 11, 0.5),
+          0 0 16px rgba(253, 224, 71, 0.55),
+          0 0 28px rgba(245, 158, 11, 0.35),
+          inset 0 2px 2px rgba(255, 255, 255, 0.65);
+      }
+      50% {
+        box-shadow:
+          0 12px 26px rgba(245, 158, 11, 0.65),
+          0 0 22px rgba(253, 224, 71, 0.8),
+          0 0 38px rgba(245, 158, 11, 0.5),
+          inset 0 2px 2px rgba(255, 255, 255, 0.75);
+      }
+    }
+
+    @keyframes glowSakit {
+      0%, 100% {
+        box-shadow:
+          0 10px 22px rgba(244, 63, 94, 0.5),
+          0 0 16px rgba(251, 113, 133, 0.55),
+          0 0 28px rgba(244, 63, 94, 0.35),
+          inset 0 2px 2px rgba(255, 255, 255, 0.65);
+      }
+      50% {
+        box-shadow:
+          0 12px 26px rgba(244, 63, 94, 0.65),
+          0 0 22px rgba(251, 113, 133, 0.8),
+          0 0 38px rgba(244, 63, 94, 0.5),
+          inset 0 2px 2px rgba(255, 255, 255, 0.75);
+      }
+    }
+
+    .masuk {
+      background: linear-gradient(135deg, #2dd4bf, #22c55e 55%, #15803d);
+      box-shadow:
+        0 6px 16px rgba(34, 197, 94, 0.35),
+        inset 0 2px 2px rgba(255, 255, 255, 0.5);
+    }
+
+    .masuk.active {
+      animation: glowMasuk 2.2s ease-in-out infinite;
+    }
+
+    .izin {
+      background: linear-gradient(135deg, #fde047, #f59e0b 55%, #ea580c);
+      box-shadow:
+        0 6px 16px rgba(245, 158, 11, 0.35),
+        inset 0 2px 2px rgba(255, 255, 255, 0.5);
+    }
+
+    .izin.active {
+      animation: glowIzin 2.2s ease-in-out infinite;
+    }
+
+    .sakit {
+      background: linear-gradient(135deg, #fb7185, #f43f5e 55%, #be123c);
+      box-shadow:
+        0 6px 16px rgba(244, 63, 94, 0.35),
+        inset 0 2px 2px rgba(255, 255, 255, 0.5);
+    }
+
+    .sakit.active {
+      animation: glowSakit 2.2s ease-in-out infinite;
+    }
+
+    /* TOMBOL KIRIM GLOSSY AURORA */
+    .kirim-btn {
+      width: 100%;
+      margin-top: 28px;
+      padding: 17px;
+      background: linear-gradient(135deg, #38bdf8, #818cf8 65%, #2dd4bf);
+      background-size: 150% 150%;
+      color: white;
+      border: none;
+      border-radius: 18px;
+      font-size: 17px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: all 0.25s ease;
+      position: relative;
+      overflow: hidden;
+      box-shadow:
+        0 8px 22px rgba(99, 102, 241, 0.28),
+        0 6px 16px rgba(56, 189, 248, 0.28),
+        inset 0 2px 2px rgba(255, 255, 255, 0.5),
+        inset 0 -2px 5px rgba(0, 0, 0, 0.15);
+      z-index: 1;
+    }
+
+    .kirim-btn::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 48%;
+      background: linear-gradient(to bottom, rgba(255, 255, 255, 0.45), transparent);
+      pointer-events: none;
+    }
+
+    .kirim-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      background-position: 100% 50%;
+      box-shadow:
+        0 12px 26px rgba(99, 102, 241, 0.35),
+        0 8px 20px rgba(56, 189, 248, 0.35),
+        0 0 22px rgba(129, 140, 248, 0.32),
+        inset 0 2px 2px rgba(255, 255, 255, 0.55),
+        inset 0 -2px 5px rgba(0, 0, 0, 0.18);
+    }
+
+    .kirim-btn:disabled {
+      opacity: 0.75;
+      cursor: not-allowed;
+    }
+
+    .spinner {
+      width: 18px;
+      height: 18px;
+      border: 3px solid rgba(255, 255, 255, 0.35);
+      border-top-color: #ffffff;
+      border-radius: 50%;
+      animation: putar 0.75s linear infinite;
+      display: none;
+      position: relative;
+      z-index: 1;
+    }
+
+    .kirim-btn.loading .spinner {
+      display: inline-block;
+    }
+
+    @keyframes putar {
+      to { transform: rotate(360deg); }
+    }
+
+    .pesan {
+      margin-top: 16px;
+      text-align: center;
+      font-weight: 700;
+      display: none;
+      padding: 13px;
+      border-radius: 16px;
+      position: relative;
+      z-index: 1;
+      box-shadow:
+        inset 0 2px 2px rgba(255, 255, 255, 0.7),
+        0 4px 10px rgba(0, 0, 0, 0.08);
+    }
+
+    .sukses {
+      color: #15803d;
+      background: rgba(220, 252, 231, 0.88);
+      box-shadow:
+        inset 0 2px 2px rgba(255, 255, 255, 0.7),
+        0 4px 14px rgba(34, 197, 94, 0.25);
+    }
+
+    .gagal {
+      color: #b91c1c;
+      background: rgba(254, 226, 226, 0.88);
+      box-shadow:
+        inset 0 2px 2px rgba(255, 255, 255, 0.7),
+        0 4px 14px rgba(239, 68, 68, 0.22);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="parallax-bg bg-grid" id="bgGrid"></div>
+  <div class="parallax-bg bg-aurora"></div>
+  <div class="parallax-bg bg-glow" id="bgGlow"></div>
+
+  <div class="container">
+    <h2>Absensi Rapat OSIS</h2>
+
+    <label>Nama Lengkap</label>
+    <input type="text" id="nama" placeholder="Nama kamu">
+
+    <label>Jabatan</label>
+    <select id="jabatan">
+      <option value="">Pilih Jabatan</option>
+      <option>KETUA</option>
+      <option>WAKIL</option>
+      <option>SEKRETARIS</option>
+      <option>BENDAHARA</option>
+      <option>Sekbid 1</option>
+      <option>Sekbid 2</option>
+      <option>Sekbid 3</option>
+      <option>Sekbid 4</option>
+      <option>Sekbid 5</option>
+      <option>Sekbid 6</option>
+      <option>Sekbid 7</option>
+    </select>
+
+    <label>Status Kehadiran</label>
+    <div class="status-box">
+      <button type="button" class="status-btn masuk" data-status="Masuk" onclick="pilihStatus(this)">Masuk</button>
+      <button type="button" class="status-btn izin" data-status="Izin" onclick="pilihStatus(this)">Izin</button>
+      <button type="button" class="status-btn sakit" data-status="Sakit" onclick="pilihStatus(this)">Sakit</button>
+    </div>
+
+    <div id="kolomAlasan" style="display:none;">
+      <label>Alasan</label>
+      <textarea id="alasan" placeholder="Tulis alasan kamu..."></textarea>
+    </div>
+
+    <button type="button" class="kirim-btn" id="btnKirim" onclick="kirimData()">
+      <span class="spinner"></span>
+      <span id="btnText">Kirim Absensi</span>
+    </button>
+
+    <div class="pesan" id="pesan"></div>
+  </div>
+
+  <script>
+    const bgGlow = document.getElementById('bgGlow');
+
+    function updateParallax() {
+      const scrollY = window.scrollY;
+      bgGlow.style.transform = `translate3d(0, ${-scrollY * 0.25}px, 0)`;
+    }
+
+    window.addEventListener('scroll', updateParallax, { passive: true });
+
+    const URL_SCRIPT = "https://script.google.com/macros/s/AKfycbwsbJ35wyeuAa_hoPtykhP4atIp23zCOFFLQSYByz96HB1YbG3Z8WdJOA9NB5z3FVni/exec";
+    const ID_RAPAT = "RAPAT-OSIS-UTAMA";
+    let statusTerpilih = "";
+    let sedangMengirim = false;
+
+    function tampilkanPesan(teks, tipe) {
+      const pesan = document.getElementById('pesan');
+      pesan.textContent = teks;
+      pesan.className = `pesan ${tipe}`;
+      pesan.style.display = "block";
+    }
+
+    function pilihStatus(btn) {
+      document.querySelectorAll(".status-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      statusTerpilih = btn.dataset.status;
+
+      const perluAlasan = (statusTerpilih === "Izin" || statusTerpilih === "Sakit");
+      document.getElementById("kolomAlasan").style.display = perluAlasan ? "block" : "none";
+
+      if (!perluAlasan) {
+        document.getElementById("alasan").value = "";
+      }
+    }
+
+    function buatRequestId() {
+      if (window.crypto && typeof window.crypto.randomUUID === "function") {
+        return window.crypto.randomUUID();
+      }
+      return "req-" + Date.now() + "-" + Math.random().toString(36).slice(2, 10);
+    }
+
+    async function kirimData() {
+      if (sedangMengirim) return;
+
+      const nama = document.getElementById('nama').value.trim();
+      const jabatan = document.getElementById('jabatan').value;
+      const alasanInput = document.getElementById('alasan');
+      const alasan = statusTerpilih === "Masuk" ? "" : alasanInput.value.trim();
+      const btnKirim = document.getElementById('btnKirim');
+      const btnText = document.getElementById('btnText');
+
+      if (!nama || !jabatan || !statusTerpilih) {
+        tampilkanPesan("Isi dulu semua kolom ya!", "gagal");
+        return;
+      }
+
+      if ((statusTerpilih === "Izin" || statusTerpilih === "Sakit") && !alasan) {
+        tampilkanPesan("Alasan wajib diisi untuk Izin atau Sakit!", "gagal");
+        alasanInput.focus();
+        return;
+      }
+
+      sedangMengirim = true;
+      btnKirim.disabled = true;
+      btnKirim.classList.add("loading");
+      btnText.textContent = "Mengirim...";
+      document.getElementById('pesan').style.display = "none";
+
+      const data = {
+        requestId: buatRequestId(),
+        idRapat: ID_RAPAT,
+        nama: nama,
+        jabatan: jabatan,
+        status: statusTerpilih,
+        alasan: alasan,
+        waktuKlien: new Date().toISOString()
+      };
+
+      try {
+        const res = await fetch(URL_SCRIPT, {
+          method: "POST",
+          headers: {
+            "Content-Type": "text/plain;charset=utf-8"
+          },
+          body: JSON.stringify(data)
+        });
+
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+
+        const rawText = await res.text();
+        let hasil;
+        try {
+          hasil = JSON.parse(rawText);
+        } catch (parseErr) {
+          throw new Error("Respons server bukan JSON yang valid");
+        }
+
+        if (!hasil || typeof hasil !== "object" || typeof hasil.sukses !== "boolean") {
+          throw new Error("Struktur respons server tidak sesuai");
+        }
+
+        if (hasil.sukses) {
+          tampilkanPesan(hasil.pesan || "Berhasil! Absensi kamu sudah terkirim", "sukses");
+
+          document.getElementById('nama').value = "";
+          document.getElementById('jabatan').value = "";
+          alasanInput.value = "";
+          document.getElementById('kolomAlasan').style.display = "none";
+          document.querySelectorAll(".status-btn").forEach(b => b.classList.remove("active"));
+          statusTerpilih = "";
+        } else {
+          tampilkanPesan(hasil.pesan || "Pengiriman ditolak oleh server.", "gagal");
+        }
+      } catch (err) {
+        tampilkanPesan("Gagal kirim, periksa koneksi atau respons server lalu coba lagi ya", "gagal");
+      } finally {
+        sedangMengirim = false;
+        btnKirim.disabled = false;
+        btnKirim.classList.remove("loading");
+        btnText.textContent = "Kirim Absensi";
+      }
+    }
+  </script>
+</body>
+</html>
