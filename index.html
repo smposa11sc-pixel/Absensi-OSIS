@@ -517,8 +517,7 @@
 
     window.addEventListener('scroll', updateParallax, { passive: true });
 
-    const URL_SCRIPT = "https://script.google.com/macros/s/AKfycby3oL8ZEelg7_3yW0E6zbZpM2I5_e4-d5HfHHxjhVV00e4xHFI2DNt8LHlYn7TqTztj/exec";
-    const STORAGE_KEY_TERKIRIM = "absensi_osis_terkirim_v1";
+    const URL_SCRIPT = "https://script.google.com/macros/s/AKfycbykTv5B05HU4r77n6flJw02bs0HQpmW6Rg-uaG6dwq1Pk00JqioijY-O-bvTjJFduTW/exec";
     let statusTerpilih = "";
     let sedangMengirim = false;
 
@@ -543,45 +542,11 @@
         tanggal,
         bulan,
         tahun,
-        teksGabungan,
-        kunciTanggal: `${tahun}-${String(sekarang.getMonth() + 1).padStart(2, "0")}-${tanggal}`
+        teksGabungan
       };
     }
 
     isiKolomTanggal();
-
-    function normalisasiNama(nama) {
-      return String(nama || "").replace(/\s+/g, " ").trim().toLowerCase();
-    }
-
-    function ambilDaftarTerkirim() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY_TERKIRIM);
-        const parsed = raw ? JSON.parse(raw) : [];
-        return Array.isArray(parsed) ? parsed : [];
-      } catch (e) {
-        return [];
-      }
-    }
-
-    function sudahPernahKirimHariIni(nama, kunciTanggal) {
-      const namaNorm = normalisasiNama(nama);
-      if (!namaNorm) return false;
-      const daftar = ambilDaftarTerkirim();
-      return daftar.some(item => item.nama === namaNorm && item.tanggal === kunciTanggal);
-    }
-
-    function tandaiSudahKirimHariIni(nama, kunciTanggal) {
-      const namaNorm = normalisasiNama(nama);
-      if (!namaNorm) return;
-      const daftar = ambilDaftarTerkirim().filter(item => item.tanggal === kunciTanggal);
-      if (!daftar.some(item => item.nama === namaNorm)) {
-        daftar.push({ nama: namaNorm, tanggal: kunciTanggal });
-      }
-      try {
-        localStorage.setItem(STORAGE_KEY_TERKIRIM, JSON.stringify(daftar));
-      } catch (e) {}
-    }
 
     function tampilkanPesan(teks, tipe) {
       const pesan = document.getElementById('pesan');
@@ -623,14 +588,6 @@
 
       if (!nama || !jabatan || !statusTerpilih) {
         tampilkanPesan("Isi dulu semua kolom ya!", "gagal");
-        return;
-      }
-
-      if (sudahPernahKirimHariIni(nama, infoWaktu.kunciTanggal)) {
-        tampilkanPesan(
-          `Peringatan: Nama "${nama}" sudah mengirim absensi hari ini. Pengiriman ganda tidak diizinkan.`,
-          "gagal"
-        );
         return;
       }
 
@@ -686,7 +643,6 @@
         }
 
         if (hasil.sukses) {
-          tandaiSudahKirimHariIni(nama, infoWaktu.kunciTanggal);
           tampilkanPesan(hasil.pesan || "Berhasil! Absensi kamu sudah terkirim", "sukses");
 
           document.getElementById('nama').value = "";
@@ -696,11 +652,7 @@
           document.querySelectorAll(".status-btn").forEach(b => b.classList.remove("active"));
           statusTerpilih = "";
         } else {
-          const pesanServer = hasil.pesan || "Pengiriman ditolak oleh server.";
-          if (/sudah|ganda|duplikat|tercatat/i.test(pesanServer)) {
-            tandaiSudahKirimHariIni(nama, infoWaktu.kunciTanggal);
-          }
-          tampilkanPesan(pesanServer, "gagal");
+          tampilkanPesan(hasil.pesan || "Pengiriman ditolak oleh server.", "gagal");
         }
       } catch (err) {
         tampilkanPesan("Gagal kirim, periksa koneksi atau respons server lalu coba lagi ya", "gagal");
