@@ -11,14 +11,19 @@
       box-sizing: border-box;
       font-family: ui-rounded, "SF Pro Rounded", "SF Pro Text", system-ui, sans-serif;
       -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
     }
 
     body {
-      background: linear-gradient(135deg, #fde2e4, #e0f4ff);
+      background: linear-gradient(160deg, #050816 0%, #0b132b 52%, #131c3d 100%);
       min-height: 100vh;
       padding: 28px 20px;
       position: relative;
       overflow-x: hidden;
+      color: #f8fafc;
     }
 
     .parallax-bg {
@@ -31,45 +36,56 @@
       will-change: transform, background-position;
     }
 
-    /* LAPISAN 1: KOTAK-KOTAK HALUS */
-    .bg-grid {
+    /* LAPISAN 1: PENDAR LANGIT MALAM */
+    .bg-night-sky {
+      z-index: -4;
+      height: 100vh;
+      background-image:
+        radial-gradient(circle at 18% 18%, rgba(56, 189, 248, 0.16), transparent 45%),
+        radial-gradient(circle at 82% 22%, rgba(139, 92, 246, 0.18), transparent 48%),
+        radial-gradient(circle at 50% 82%, rgba(45, 212, 191, 0.1), transparent 50%);
+    }
+
+    /* LAPISAN 2: BINTANG KELAP-KELIP & BERGERAK SAMPING */
+    .sky-stars {
+      position: fixed;
+      inset: 0;
       z-index: -3;
-      height: 100vh;
-      background-image:
-        linear-gradient(to right, rgba(203, 213, 225, 0.35) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(203, 213, 225, 0.35) 1px, transparent 1px);
-      background-size: 24px 24px;
-      animation: geser 40s linear infinite;
+      pointer-events: none;
+      overflow: hidden;
     }
 
-    @keyframes geser {
-      0% { background-position: 0 0; }
-      100% { background-position: 120px 120px; }
+    .star {
+      position: absolute;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 0 8px rgba(226, 232, 240, 0.85);
+      animation:
+        kelapKelip var(--dur-kelip, 3s) ease-in-out infinite alternate,
+        geserSamping var(--dur-geser, 38s) linear infinite;
     }
 
-    /* LAPISAN 2: AURORA UI (PENDAR CAHAYA LEMBUT BERGERAK PERLAHAN) */
-    .bg-aurora {
-      z-index: -2;
-      height: 100vh;
-      background-image:
-        radial-gradient(circle at 15% 20%, rgba(56, 189, 248, 0.34), transparent 45%),
-        radial-gradient(circle at 82% 25%, rgba(167, 139, 250, 0.28), transparent 46%),
-        radial-gradient(circle at 55% 78%, rgba(45, 212, 191, 0.28), transparent 48%),
-        radial-gradient(circle at 20% 85%, rgba(244, 114, 182, 0.22), transparent 42%);
-      background-size: 160% 160%;
-      filter: blur(18px);
-      animation: auroraBergerak 26s ease-in-out infinite alternate;
-    }
-
-    @keyframes auroraBergerak {
+    @keyframes kelapKelip {
       0% {
-        background-position: 0% 0%;
+        opacity: 0.2;
+        transform: scale(0.75);
       }
       50% {
-        background-position: 100% 35%;
+        opacity: 0.95;
+        transform: scale(1.2);
       }
       100% {
-        background-position: 25% 100%;
+        opacity: 0.35;
+        transform: scale(0.85);
+      }
+    }
+
+    @keyframes geserSamping {
+      0% {
+        left: -6%;
+      }
+      100% {
+        left: 106%;
       }
     }
 
@@ -77,28 +93,72 @@
     .bg-glow {
       z-index: -1;
       background-image:
-        radial-gradient(circle at 15% 20%, rgba(56, 189, 248, 0.2), transparent 35%),
-        radial-gradient(circle at 85% 45%, rgba(125, 211, 252, 0.2), transparent 40%),
-        radial-gradient(circle at 30% 80%, rgba(56, 189, 248, 0.14), transparent 38%);
+        radial-gradient(circle at 15% 20%, rgba(56, 189, 248, 0.14), transparent 35%),
+        radial-gradient(circle at 85% 45%, rgba(167, 139, 250, 0.14), transparent 40%),
+        radial-gradient(circle at 30% 80%, rgba(45, 212, 191, 0.1), transparent 38%);
     }
 
-    /* CONTAINER GLOSSY + AURORA SURFACE */
+    /* LAPISAN DEPAN: BINTANG JATUH MELINTAS DI ATAS KARTU & FORM */
+    .shooting-star {
+      position: fixed;
+      z-index: 5;
+      width: 130px;
+      height: 2px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(186, 230, 253, 0.72), #ffffff);
+      box-shadow: 0 0 14px rgba(125, 211, 252, 0.95);
+      pointer-events: none;
+      opacity: 0;
+      transform: rotate(18deg);
+      animation: bintangJatuh 1.15s ease-out forwards;
+    }
+
+    .shooting-star::after {
+      content: "";
+      position: absolute;
+      right: -2px;
+      top: -2px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 0 14px #ffffff, 0 0 24px #38bdf8;
+    }
+
+    @keyframes bintangJatuh {
+      0% {
+        opacity: 0;
+        transform: translate3d(0, 0, 0) rotate(18deg) scale(0.8);
+      }
+      15% {
+        opacity: 1;
+      }
+      85% {
+        opacity: 0.9;
+      }
+      100% {
+        opacity: 0;
+        transform: translate3d(310px, 102px, 0) rotate(18deg) scale(1);
+      }
+    }
+
+    /* KARTU FROSTED GLASS AGAK BURAM */
     .container {
       position: relative;
       z-index: 1;
       max-width: 500px;
       margin: 0 auto;
-      background: rgba(255, 255, 255, 0.68);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
+      background: rgba(15, 23, 42, 0.44);
+      backdrop-filter: blur(26px) saturate(145%);
+      -webkit-backdrop-filter: blur(26px) saturate(145%);
       padding: 30px 26px;
       border-radius: 28px;
-      border: 1px solid rgba(255, 255, 255, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.24);
       box-shadow:
-        0 16px 38px rgba(15, 23, 42, 0.14),
-        0 0 28px rgba(167, 139, 250, 0.12),
-        inset 0 2px 2px rgba(255, 255, 255, 0.92),
-        inset 0 -2px 5px rgba(186, 230, 253, 0.35);
+        0 20px 46px rgba(2, 6, 23, 0.58),
+        0 0 34px rgba(99, 102, 241, 0.16),
+        inset 0 1.5px 1.5px rgba(255, 255, 255, 0.28),
+        inset 0 -2px 8px rgba(15, 23, 42, 0.4);
       overflow: hidden;
     }
 
@@ -111,7 +171,7 @@
       height: 45%;
       background: linear-gradient(
         to bottom,
-        rgba(255, 255, 255, 0.55),
+        rgba(255, 255, 255, 0.16),
         transparent
       );
       pointer-events: none;
@@ -119,11 +179,12 @@
 
     h2 {
       text-align: center;
-      color: #0f172a;
+      color: #f8fafc;
       margin-bottom: 12px;
       font-weight: 800;
       position: relative;
       z-index: 1;
+      text-shadow: 0 2px 12px rgba(56, 189, 248, 0.25);
     }
 
     /* KOLOM DIV KECIL PAS DENGAN TEKS: HARI TANGGAL BULAN TAHUN */
@@ -132,19 +193,20 @@
       max-width: 100%;
       margin: 0 auto 20px;
       padding: 7px 14px;
-      border: 1px solid rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.22);
       border-radius: 12px;
       font-size: 13px;
       font-weight: 700;
       text-align: center;
       white-space: nowrap;
-      user-select: none;
       pointer-events: none;
-      background: rgba(255, 255, 255, 0.74);
-      color: #334155;
+      background: rgba(30, 41, 59, 0.45);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      color: #e2e8f0;
       box-shadow:
-        inset 0 2px 2px rgba(255, 255, 255, 0.9),
-        0 3px 8px rgba(163, 177, 198, 0.18);
+        inset 0 1px 1px rgba(255, 255, 255, 0.2),
+        0 4px 12px rgba(2, 6, 23, 0.28);
       position: relative;
       z-index: 1;
     }
@@ -153,29 +215,45 @@
       display: block;
       margin-top: 18px;
       font-weight: 700;
-      color: #334155;
+      color: #e2e8f0;
       position: relative;
       z-index: 1;
     }
 
-    /* INPUT, SELECT & TEXTAREA GLOSSY */
+    /* INPUT, SELECT & TEXTAREA FROSTED GLASS BURAM */
     input, select, textarea {
       width: 100%;
       padding: 15px 16px;
       margin-top: 9px;
-      border: 1px solid rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.22);
       border-radius: 16px;
       font-size: 15px;
       outline: none;
-      background: rgba(255, 255, 255, 0.78);
-      color: #1e293b;
+      background: rgba(30, 41, 59, 0.46);
+      backdrop-filter: blur(20px) saturate(135%);
+      -webkit-backdrop-filter: blur(20px) saturate(135%);
+      color: #f8fafc;
+      user-select: text;
+      -webkit-user-select: text;
+      -moz-user-select: text;
+      -ms-user-select: text;
       box-shadow:
-        inset 0 2px 3px rgba(255, 255, 255, 0.92),
-        inset 0 -2px 4px rgba(186, 230, 253, 0.25),
-        0 4px 10px rgba(163, 177, 198, 0.2);
+        inset 0 1.5px 1.5px rgba(255, 255, 255, 0.22),
+        inset 0 -2px 6px rgba(2, 6, 23, 0.35),
+        0 4px 14px rgba(2, 6, 23, 0.25);
       transition: 0.2s;
       position: relative;
       z-index: 1;
+    }
+
+    input::placeholder, textarea::placeholder {
+      color: #cbd5e1;
+      opacity: 0.75;
+    }
+
+    select option {
+      background: #0f172a;
+      color: #f8fafc;
     }
 
     /* HILANGKAN PANAH DROPDOWN PADA PILIH JABATAN */
@@ -192,13 +270,13 @@
     }
 
     input:focus, select:focus, textarea:focus {
-      border-color: #7dd3fc;
+      border-color: rgba(125, 211, 252, 0.75);
+      background: rgba(30, 41, 59, 0.56);
       box-shadow:
-        inset 0 2px 3px rgba(255, 255, 255, 0.95),
-        inset 0 -2px 4px rgba(186, 230, 253, 0.3),
-        0 0 0 3px rgba(56, 189, 248, 0.25),
-        0 0 18px rgba(56, 189, 248, 0.32),
-        0 0 26px rgba(167, 139, 250, 0.22);
+        inset 0 1.5px 1.5px rgba(255, 255, 255, 0.28),
+        0 0 0 3px rgba(56, 189, 248, 0.22),
+        0 0 18px rgba(56, 189, 248, 0.28),
+        0 0 26px rgba(139, 92, 246, 0.2);
     }
 
     textarea {
@@ -214,17 +292,19 @@
       z-index: 1;
     }
 
-    /* TOMBOL STATUS LEBIH UNIK, BERWARNA & ACTIVE GLOW EFFECT */
+    /* TOMBOL STATUS GLASS */
     .status-btn {
       flex: 1;
       padding: 15px 10px;
-      border: 1.5px solid rgba(255, 255, 255, 0.65);
+      border: 1.5px solid rgba(255, 255, 255, 0.34);
       border-radius: 18px;
       font-weight: 800;
       font-size: 14.5px;
       cursor: pointer;
       color: white;
       opacity: 0.78;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       transition: all 0.22s ease;
       position: relative;
       overflow: hidden;
@@ -232,7 +312,7 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.16);
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
     }
 
     .status-btn::before {
@@ -252,7 +332,7 @@
       left: 0;
       width: 100%;
       height: 48%;
-      background: linear-gradient(to bottom, rgba(255, 255, 255, 0.45), transparent);
+      background: linear-gradient(to bottom, rgba(255, 255, 255, 0.35), transparent);
       pointer-events: none;
     }
 
@@ -270,59 +350,51 @@
     @keyframes glowMasuk {
       0%, 100% {
         box-shadow:
-          0 10px 22px rgba(34, 197, 94, 0.5),
-          0 0 16px rgba(45, 212, 191, 0.55),
-          0 0 28px rgba(34, 197, 94, 0.35),
-          inset 0 2px 2px rgba(255, 255, 255, 0.65);
+          0 10px 22px rgba(34, 197, 94, 0.45),
+          0 0 18px rgba(45, 212, 191, 0.55),
+          inset 0 2px 2px rgba(255, 255, 255, 0.5);
       }
       50% {
         box-shadow:
-          0 12px 26px rgba(34, 197, 94, 0.65),
-          0 0 22px rgba(45, 212, 191, 0.8),
-          0 0 38px rgba(34, 197, 94, 0.5),
-          inset 0 2px 2px rgba(255, 255, 255, 0.75);
+          0 12px 26px rgba(34, 197, 94, 0.6),
+          0 0 24px rgba(45, 212, 191, 0.75),
+          inset 0 2px 2px rgba(255, 255, 255, 0.65);
       }
     }
 
     @keyframes glowIzin {
       0%, 100% {
         box-shadow:
-          0 10px 22px rgba(245, 158, 11, 0.5),
-          0 0 16px rgba(253, 224, 71, 0.55),
-          0 0 28px rgba(245, 158, 11, 0.35),
-          inset 0 2px 2px rgba(255, 255, 255, 0.65);
+          0 10px 22px rgba(245, 158, 11, 0.45),
+          0 0 18px rgba(253, 224, 71, 0.5),
+          inset 0 2px 2px rgba(255, 255, 255, 0.5);
       }
       50% {
         box-shadow:
-          0 12px 26px rgba(245, 158, 11, 0.65),
-          0 0 22px rgba(253, 224, 71, 0.8),
-          0 0 38px rgba(245, 158, 11, 0.5),
-          inset 0 2px 2px rgba(255, 255, 255, 0.75);
+          0 12px 26px rgba(245, 158, 11, 0.6),
+          0 0 24px rgba(253, 224, 71, 0.75),
+          inset 0 2px 2px rgba(255, 255, 255, 0.65);
       }
     }
 
     @keyframes glowSakit {
       0%, 100% {
         box-shadow:
-          0 10px 22px rgba(244, 63, 94, 0.5),
-          0 0 16px rgba(251, 113, 133, 0.55),
-          0 0 28px rgba(244, 63, 94, 0.35),
-          inset 0 2px 2px rgba(255, 255, 255, 0.65);
+          0 10px 22px rgba(244, 63, 94, 0.45),
+          0 0 18px rgba(251, 113, 133, 0.5),
+          inset 0 2px 2px rgba(255, 255, 255, 0.5);
       }
       50% {
         box-shadow:
-          0 12px 26px rgba(244, 63, 94, 0.65),
-          0 0 22px rgba(251, 113, 133, 0.8),
-          0 0 38px rgba(244, 63, 94, 0.5),
-          inset 0 2px 2px rgba(255, 255, 255, 0.75);
+          0 12px 26px rgba(244, 63, 94, 0.6),
+          0 0 24px rgba(251, 113, 133, 0.75),
+          inset 0 2px 2px rgba(255, 255, 255, 0.65);
       }
     }
 
     .masuk {
-      background: linear-gradient(135deg, #2dd4bf, #22c55e 55%, #15803d);
-      box-shadow:
-        0 6px 16px rgba(34, 197, 94, 0.35),
-        inset 0 2px 2px rgba(255, 255, 255, 0.5);
+      background: linear-gradient(135deg, rgba(45, 212, 191, 0.82), rgba(34, 197, 94, 0.85) 55%, rgba(21, 128, 61, 0.88));
+      box-shadow: 0 6px 16px rgba(34, 197, 94, 0.32);
     }
 
     .masuk.active {
@@ -330,10 +402,8 @@
     }
 
     .izin {
-      background: linear-gradient(135deg, #fde047, #f59e0b 55%, #ea580c);
-      box-shadow:
-        0 6px 16px rgba(245, 158, 11, 0.35),
-        inset 0 2px 2px rgba(255, 255, 255, 0.5);
+      background: linear-gradient(135deg, rgba(253, 224, 71, 0.82), rgba(245, 158, 11, 0.85) 55%, rgba(234, 88, 12, 0.88));
+      box-shadow: 0 6px 16px rgba(245, 158, 11, 0.32);
     }
 
     .izin.active {
@@ -341,25 +411,25 @@
     }
 
     .sakit {
-      background: linear-gradient(135deg, #fb7185, #f43f5e 55%, #be123c);
-      box-shadow:
-        0 6px 16px rgba(244, 63, 94, 0.35),
-        inset 0 2px 2px rgba(255, 255, 255, 0.5);
+      background: linear-gradient(135deg, rgba(251, 113, 133, 0.82), rgba(244, 63, 94, 0.85) 55%, rgba(190, 18, 60, 0.88));
+      box-shadow: 0 6px 16px rgba(244, 63, 94, 0.32);
     }
 
     .sakit.active {
       animation: glowSakit 2.2s ease-in-out infinite;
     }
 
-    /* TOMBOL KIRIM GLOSSY AURORA */
+    /* TOMBOL KIRIM GLASS AURORA */
     .kirim-btn {
       width: 100%;
       margin-top: 28px;
       padding: 17px;
-      background: linear-gradient(135deg, #38bdf8, #818cf8 65%, #2dd4bf);
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.85), rgba(129, 140, 248, 0.88) 65%, rgba(45, 212, 191, 0.85));
       background-size: 150% 150%;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
       color: white;
-      border: none;
+      border: 1px solid rgba(255, 255, 255, 0.32);
       border-radius: 18px;
       font-size: 17px;
       font-weight: 800;
@@ -372,10 +442,10 @@
       position: relative;
       overflow: hidden;
       box-shadow:
-        0 8px 22px rgba(99, 102, 241, 0.28),
-        0 6px 16px rgba(56, 189, 248, 0.28),
-        inset 0 2px 2px rgba(255, 255, 255, 0.5),
-        inset 0 -2px 5px rgba(0, 0, 0, 0.15);
+        0 8px 24px rgba(99, 102, 241, 0.35),
+        0 6px 18px rgba(56, 189, 248, 0.3),
+        inset 0 2px 2px rgba(255, 255, 255, 0.45),
+        inset 0 -2px 5px rgba(0, 0, 0, 0.2);
       z-index: 1;
     }
 
@@ -386,7 +456,7 @@
       left: 0;
       width: 100%;
       height: 48%;
-      background: linear-gradient(to bottom, rgba(255, 255, 255, 0.45), transparent);
+      background: linear-gradient(to bottom, rgba(255, 255, 255, 0.38), transparent);
       pointer-events: none;
     }
 
@@ -394,11 +464,9 @@
       transform: translateY(-2px);
       background-position: 100% 50%;
       box-shadow:
-        0 12px 26px rgba(99, 102, 241, 0.35),
-        0 8px 20px rgba(56, 189, 248, 0.35),
-        0 0 22px rgba(129, 140, 248, 0.32),
-        inset 0 2px 2px rgba(255, 255, 255, 0.55),
-        inset 0 -2px 5px rgba(0, 0, 0, 0.18);
+        0 12px 28px rgba(99, 102, 241, 0.45),
+        0 8px 22px rgba(56, 189, 248, 0.4),
+        0 0 24px rgba(129, 140, 248, 0.35);
     }
 
     .kirim-btn:disabled {
@@ -433,34 +501,29 @@
       display: none;
       padding: 13px;
       border-radius: 16px;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
       position: relative;
       z-index: 1;
-      box-shadow:
-        inset 0 2px 2px rgba(255, 255, 255, 0.7),
-        0 4px 10px rgba(0, 0, 0, 0.08);
     }
 
     .sukses {
-      color: #15803d;
-      background: rgba(220, 252, 231, 0.88);
-      box-shadow:
-        inset 0 2px 2px rgba(255, 255, 255, 0.7),
-        0 4px 14px rgba(34, 197, 94, 0.25);
+      color: #86efac;
+      background: rgba(20, 83, 45, 0.55);
+      border: 1px solid rgba(74, 222, 128, 0.35);
     }
 
     .gagal {
-      color: #b91c1c;
-      background: rgba(254, 226, 226, 0.88);
-      box-shadow:
-        inset 0 2px 2px rgba(255, 255, 255, 0.7),
-        0 4px 14px rgba(239, 68, 68, 0.22);
+      color: #fca5a5;
+      background: rgba(127, 29, 29, 0.55);
+      border: 1px solid rgba(248, 113, 113, 0.35);
     }
   </style>
 </head>
 <body>
 
-  <div class="parallax-bg bg-grid" id="bgGrid"></div>
-  <div class="parallax-bg bg-aurora"></div>
+  <div class="parallax-bg bg-night-sky"></div>
+  <div class="sky-stars" id="skyStars"></div>
   <div class="parallax-bg bg-glow" id="bgGlow"></div>
 
   <div class="container">
@@ -508,16 +571,98 @@
   </div>
 
   <script>
-    const bgGlow = document.getElementById('bgGlow');
+    // Cegah salin, blok teks di luar input/textarea, dan klik kanan
+    function isEditableField(el) {
+      return el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA");
+    }
 
+    document.addEventListener("selectstart", function (e) {
+      if (!isEditableField(e.target)) {
+        e.preventDefault();
+      }
+    });
+
+    document.addEventListener("copy", function (e) {
+      if (!isEditableField(e.target)) {
+        e.preventDefault();
+      }
+    });
+
+    document.addEventListener("cut", function (e) {
+      if (!isEditableField(e.target)) {
+        e.preventDefault();
+      }
+    });
+
+    document.addEventListener("contextmenu", function (e) {
+      if (!isEditableField(e.target)) {
+        e.preventDefault();
+      }
+    });
+
+    // Buat bintang kelap-kelip yang bergerak ke samping
+    const skyStars = document.getElementById('skyStars');
+    const jumlahBintang = 55;
+
+    for (let i = 0; i < jumlahBintang; i++) {
+      const star = document.createElement('span');
+      star.className = 'star';
+
+      const ukuran = (Math.random() * 2.4 + 1.2).toFixed(1);
+      const topPersen = (Math.random() * 96).toFixed(2);
+      const leftAwal = (Math.random() * 105 - 5).toFixed(2);
+      const durKelip = (Math.random() * 2.6 + 1.6).toFixed(2) + 's';
+      const delayKelip = (Math.random() * 3).toFixed(2) + 's';
+      const durGeser = (Math.random() * 32 + 24).toFixed(1) + 's';
+      const delayGeser = '-' + (Math.random() * 25).toFixed(1) + 's';
+
+      star.style.width = `${ukuran}px`;
+      star.style.height = `${ukuran}px`;
+      star.style.top = `${topPersen}%`;
+      star.style.left = `${leftAwal}%`;
+      star.style.setProperty('--dur-kelip', durKelip);
+      star.style.setProperty('--dur-geser', durGeser);
+      star.style.animationDelay = `${delayKelip}, ${delayGeser}`;
+
+      skyStars.appendChild(star);
+    }
+
+    // Bintang jatuh melintas di area kartu/form secara berkala
+    function spawnBintangJatuh() {
+      const meteor = document.createElement('div');
+      meteor.className = 'shooting-star';
+      const kartu = document.querySelector('.container');
+      const rect = kartu ? kartu.getBoundingClientRect() : null;
+
+      if (rect && rect.width > 0) {
+        const startLeft = Math.max(8, rect.left - 45 + Math.random() * Math.max(40, rect.width - 90));
+        const startTop = Math.max(12, rect.top + 10 + Math.random() * Math.max(60, rect.height - 90));
+        meteor.style.left = `${startLeft}px`;
+        meteor.style.top = `${startTop}px`;
+      } else {
+        meteor.style.top = `${(Math.random() * 48 + 4).toFixed(1)}%`;
+        meteor.style.left = `${(Math.random() * 55 - 8).toFixed(1)}%`;
+      }
+
+      document.body.appendChild(meteor);
+
+      setTimeout(() => {
+        meteor.remove();
+      }, 1250);
+    }
+
+    setTimeout(spawnBintangJatuh, 700);
+    setInterval(spawnBintangJatuh, 3200);
+
+    // Efek paralaks cahaya saat scroll
+    const bgGlow = document.getElementById('bgGlow');
     function updateParallax() {
       const scrollY = window.scrollY;
       bgGlow.style.transform = `translate3d(0, ${-scrollY * 0.25}px, 0)`;
     }
-
     window.addEventListener('scroll', updateParallax, { passive: true });
 
-    const URL_SCRIPT = "https://script.google.com/macros/s/AKfycbykTv5B05HU4r77n6flJw02bs0HQpmW6Rg-uaG6dwq1Pk00JqioijY-O-bvTjJFduTW/exec";
+    const URL_SCRIPT = "https://script.google.com/macros/s/AKfycbwtrG8QMAB1VeN2-d8zwI5W1PQwpqXcTNNVf9gYVnUovv_VgdCpLF8KwfA-z-nQLxEI/exec";
     let statusTerpilih = "";
     let sedangMengirim = false;
 
