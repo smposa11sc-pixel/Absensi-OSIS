@@ -882,6 +882,7 @@
     });
 
     const URL_SCRIPT = "https://script.google.com/macros/s/AKfycbwtrG8QMAB1VeN2-d8zwI5W1PQwpqXcTNNVf9gYVnUovv_VgdCpLF8KwfA-z-nQLxEI/exec";
+    const ZONA_WAKTU = "Asia/Jakarta";
     let statusTerpilih = "";
     let sedangMengirim = false;
     let daftarSudahAbsen = [];
@@ -892,17 +893,51 @@
       "Juli", "Agustus", "September", "Oktober", "November", "Desember"
     ];
 
+    function getKomponenWaktu(dateObj = new Date()) {
+      const formatter = new Intl.DateTimeFormat("en-GB", {
+        timeZone: ZONA_WAKTU,
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false
+      });
+
+      const parts = formatter.formatToParts(dateObj);
+      const map = {};
+      for (const p of parts) {
+        if (p.type !== "literal") map[p.type] = p.value;
+      }
+
+      const tahun = map.year;
+      const bulan = map.month;
+      const tanggal = map.day;
+      const jam = map.hour === "24" ? "00" : map.hour;
+      const menit = map.minute;
+
+      const utcMidnight = new Date(Date.UTC(Number(tahun), Number(bulan) - 1, Number(tanggal)));
+      const namaHari = NAMA_HARI[utcMidnight.getUTCDay()];
+      const namaBulan = NAMA_BULAN[Number(bulan) - 1];
+
+      return {
+        tahun,
+        bulan,
+        tanggal,
+        namaHari,
+        namaBulan,
+        tanggalISO: `${tahun}-${bulan}-${tanggal}`,
+        jamMenit: `${jam}:${menit}`,
+        teksGabungan: `${namaHari} ${tanggal} ${namaBulan} ${tahun}`
+      };
+    }
+
     function getTanggalISO(dateObj = new Date()) {
-      const tahun = String(dateObj.getFullYear());
-      const bulan = String(dateObj.getMonth() + 1).padStart(2, "0");
-      const tanggal = String(dateObj.getDate()).padStart(2, "0");
-      return `${tahun}-${bulan}-${tanggal}`;
+      return getKomponenWaktu(dateObj).tanggalISO;
     }
 
     function getJamSekarang(dateObj = new Date()) {
-      const jam = String(dateObj.getHours()).padStart(2, "0");
-      const menit = String(dateObj.getMinutes()).padStart(2, "0");
-      return `${jam}:${menit}`;
+      return getKomponenWaktu(dateObj).jamMenit;
     }
 
     function ambilNamaPanggilan(namaLengkap) {
@@ -928,9 +963,19 @@
       return "";
     }
 
-    function formatJamDariItem(item) {
-      if (item && typeof item.jam === "string" && /^\d{2}:\d{2}/.test(item.jam.trim())) {
-        return item.jam.trim().slice(0, 5);
+    function bersihkanJam(jamRaw) {
+      if (typeof jamRaw !== "string") return "";
+      const m = jamRaw.trim().match(/^(\d{1,2})[:.](\d{2})/);
+      if (!m) return "";
+      const hh = String(Number(m[1])).padStart(2, "0");
+      const mm = m[2];
+      return `${hh}:${mm}`;
+    }
+
+    function formatJamDariItem(item, fallbackJam = "--:--") {
+      if (item && item.jam) {
+        const jamValid = bersihkanJam(String(item.jam));
+        if (jamValid) return jamValid;
       }
       if (item && item.waktu) {
         const d = new Date(item.waktu);
@@ -938,7 +983,36 @@
           return getJamSekarang(d);
         }
       }
-      return getJamSekarang();
+      return fallbackJam;
+    }
+
+    function kunciStorageHariIni(tglISO = getTanggalISO()) {
+      return `absensi_osis_rekap_${tglISO}`;
+    }
+
+    function bacaCacheLokal(tglISO = getTanggalISO()) {
+      try {
+        const raw = localStorage.getItem(kunciStorageHariIni(tglISO));
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed)) return [];
+        return parsed.map(x => ({
+          requestId: x.requestId || "",
+          nama: ambilNamaPanggilan(x.nama),
+          status: normalisasiStatus(x.status),
+          jam: bersihkanJam(String(x.jam || "")) || "--:--"
+        })).filter(x => x.nama);
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function simpanCacheLokal(list, tglISO = getTanggalISO()) {
+      try {
+        localStorage.setItem(kunciStorageHariIni(tglISO), JSON.stringify(list));
+      } catch (e) {
+        // Abaikan jika storage penuh atau diblokir
+      }
     }
 
     function escapeHtml(str) {
@@ -976,39 +1050,51 @@
 
     async function muatDaftarHariIni() {
       const tglISO = getTanggalISO();
+      const cacheLokal = bacaCacheLokal(tglISO);
+      if (cacheLokal.length) {
+        daftarSudahAbsen = cacheLokal;
+        renderDaftarSudahAbsen();
+      }
+
       try {
-        const res = await fetch(`${URL_SCRIPT}?action=list&tanggal=${encodeURIComponent(tglISO)}`);
+        const res = await fetch(`${URL_SCRIPT}?action=list&tanggal=${encodeURIComponent(tglISO)}&_=${Date.now()}`);
         if (!res.ok) return;
         const hasil = await res.json();
         if (hasil && hasil.sukses && Array.isArray(hasil.data)) {
-          daftarSudahAbsen = hasil.data.map(item => ({
-            nama: ambilNamaPanggilan(item.nama),
-            status: normalisasiStatus(item.status),
-            jam: formatJamDariItem(item)
-          })).filter(x => x.nama);
-          renderDaftarSudahAbsen();
+          const dataServer = hasil.data.map((item, i) => {
+            const cacheCocok = cacheLokal[i];
+            const jamFallback = cacheCocok && cacheCocok.jam && cacheCocok.jam !== "--:--"
+              ? cacheCocok.jam
+              : "--:--";
+            return {
+              requestId: item.requestId || (cacheCocok ? cacheCocok.requestId : ""),
+              nama: ambilNamaPanggilan(item.nama),
+              status: normalisasiStatus(item.status),
+              jam: formatJamDariItem(item, jamFallback)
+            };
+          }).filter(x => x.nama);
+
+          if (dataServer.length > 0 || cacheLokal.length === 0) {
+            daftarSudahAbsen = dataServer;
+            simpanCacheLokal(daftarSudahAbsen, tglISO);
+            renderDaftarSudahAbsen();
+          }
         }
       } catch (e) {
-        // Biarkan daftar lokal tetap tampil jika endpoint belum mendukung list
+        // Tetap tampilkan daftar yang sudah tersimpan tanpa mengubah jamnya
       }
     }
 
     function isiKolomTanggal() {
-      const sekarang = new Date();
-      const hari = NAMA_HARI[sekarang.getDay()];
-      const tanggal = String(sekarang.getDate()).padStart(2, "0");
-      const bulan = NAMA_BULAN[sekarang.getMonth()];
-      const tahun = String(sekarang.getFullYear());
-      const teksGabungan = `${hari} ${tanggal} ${bulan} ${tahun}`;
-
-      document.getElementById("infoTanggal").textContent = teksGabungan;
+      const komp = getKomponenWaktu(new Date());
+      document.getElementById("infoTanggal").textContent = komp.teksGabungan;
 
       return {
-        hari,
-        tanggal,
-        bulan,
-        tahun,
-        teksGabungan
+        hari: komp.namaHari,
+        tanggal: komp.tanggal,
+        bulan: komp.namaBulan,
+        tahun: komp.tahun,
+        teksGabungan: komp.teksGabungan
       };
     }
 
@@ -1073,9 +1159,10 @@
       const waktuKirim = new Date();
       const jamKirim = getJamSekarang(waktuKirim);
       const panggilan = ambilNamaPanggilan(nama);
+      const requestId = buatRequestId();
 
       const data = {
-        requestId: buatRequestId(),
+        requestId: requestId,
         hariTanggalBulanTahun: infoWaktu.teksGabungan,
         hari: infoWaktu.hari,
         tanggal: infoWaktu.tanggal,
@@ -1117,11 +1204,14 @@
         if (hasil.sukses) {
           tampilkanPesan(hasil.pesan || "Berhasil! Absensi kamu sudah terkirim", "sukses");
 
+          const jamResmi = bersihkanJam(String(hasil.jam || "")) || jamKirim;
           daftarSudahAbsen.push({
+            requestId: requestId,
             nama: panggilan,
             status: statusTerpilih,
-            jam: jamKirim
+            jam: jamResmi
           });
+          simpanCacheLokal(daftarSudahAbsen, getTanggalISO(waktuKirim));
           renderDaftarSudahAbsen();
 
           document.getElementById('nama').value = "";
@@ -1145,3 +1235,4 @@
   </script>
 </body>
 </html>
+  
