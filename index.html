@@ -51,63 +51,102 @@
       display: none !important;
     }
 
-    /* KARTU LIQUID GLASS */
+    /* EFEK TIRAI HALUS (TIDAK PATAH-PATAH) */
+    .tirai-kartu {
+      will-change: transform, opacity;
+      transform-origin: top center;
+      transition:
+        transform 0.58s cubic-bezier(0.25, 1, 0.5, 1),
+        opacity 0.45s cubic-bezier(0.25, 1, 0.5, 1);
+    }
+
+    .tirai-tutup-atas {
+      transform: translate3d(0, -34px, 0) scaleY(0.86) !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+
+    .tirai-buka-bawah {
+      animation: bukaTiraiHalus 0.6s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+    }
+
+    @keyframes bukaTiraiHalus {
+      0% {
+        opacity: 0;
+        transform: translate3d(0, -24px, 0) scaleY(0.92);
+      }
+      100% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scaleY(1);
+      }
+    }
+
+    /* KARTU LIQUID GLASS TRANSPARAN + BLUR RINGAN + CAHAYA TEPI MELENGKUNG */
     .container {
       position: relative;
       z-index: 1;
       max-width: 500px;
       margin: 0 auto;
       background: linear-gradient(
-        145deg,
-        rgba(30, 41, 59, 0.56) 0%,
-        rgba(15, 23, 42, 0.42) 55%,
-        rgba(30, 58, 138, 0.28) 100%
+        155deg,
+        rgba(30, 41, 59, 0.24) 0%,
+        rgba(15, 23, 42, 0.16) 55%,
+        rgba(56, 189, 248, 0.08) 100%
       );
-      backdrop-filter: blur(26px) saturate(175%) contrast(1.06);
-      -webkit-backdrop-filter: blur(26px) saturate(175%) contrast(1.06);
+      backdrop-filter: blur(1.2px) saturate(125%);
+      -webkit-backdrop-filter: blur(1.2px) saturate(125%);
       padding: 30px 26px;
-      border-radius: 30px;
-      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 32px;
+      border: 1px solid rgba(255, 255, 255, 0.34);
       box-shadow:
-        0 24px 54px rgba(2, 6, 23, 0.68),
-        0 0 38px rgba(56, 189, 248, 0.16),
-        inset 0 1.5px 1px rgba(255, 255, 255, 0.42),
-        inset 1.5px 0 1px rgba(255, 255, 255, 0.18),
-        inset 0 -3px 10px rgba(2, 6, 23, 0.48);
+        0 20px 46px rgba(2, 6, 23, 0.52),
+        0 0 28px rgba(125, 211, 252, 0.14),
+        inset 0 2px 3px rgba(255, 255, 255, 0.52),
+        inset 2px 0 3px rgba(186, 230, 253, 0.26),
+        inset -2px 0 3px rgba(129, 140, 248, 0.22),
+        inset 0 -3px 6px rgba(255, 255, 255, 0.2);
       overflow: hidden;
     }
 
+    /* Cahaya melengkung di sisi atas & kiri-kanan kaca */
     .container::before {
       content: "";
       position: absolute;
-      top: -18%;
-      left: -25%;
-      width: 150%;
-      height: 58%;
-      border-radius: 50%;
-      background: radial-gradient(
-        ellipse at center,
-        rgba(255, 255, 255, 0.24) 0%,
-        rgba(186, 230, 253, 0.08) 55%,
-        transparent 75%
+      inset: -1px;
+      border-radius: 32px;
+      padding: 1.5px;
+      background: linear-gradient(
+        135deg,
+        rgba(255, 255, 255, 0.72) 0%,
+        rgba(125, 211, 252, 0.28) 28%,
+        rgba(255, 255, 255, 0.06) 52%,
+        rgba(165, 180, 252, 0.32) 82%,
+        rgba(255, 255, 255, 0.58) 100%
       );
-      transform: rotate(-6deg);
+      -webkit-mask:
+        linear-gradient(#fff 0 0) content-box,
+        linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
       pointer-events: none;
     }
 
+    /* Lengkungan pembiasan cahaya di dalam kaca */
     .container::after {
       content: "";
       position: absolute;
-      bottom: -28%;
-      right: -15%;
-      width: 110%;
-      height: 45%;
+      top: -28%;
+      left: -20%;
+      width: 140%;
+      height: 62%;
       border-radius: 50%;
       background: radial-gradient(
-        ellipse at center,
-        rgba(129, 140, 248, 0.18),
-        transparent 70%
+        ellipse at 50% 45%,
+        rgba(255, 255, 255, 0.2) 0%,
+        rgba(125, 211, 252, 0.09) 48%,
+        transparent 75%
       );
+      transform: rotate(-5deg);
       pointer-events: none;
     }
 
@@ -119,6 +158,7 @@
       position: relative;
       z-index: 1;
       text-shadow: 0 2px 12px rgba(56, 189, 248, 0.25);
+      white-space: nowrap;
     }
 
     .subjudul {
@@ -136,72 +176,92 @@
       max-width: 100%;
       margin: 0 auto 20px;
       padding: 7px 14px;
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 999px;
       font-size: 13px;
       font-weight: 700;
       text-align: center;
       white-space: nowrap;
       user-select: none;
       pointer-events: none;
-      background: linear-gradient(145deg, rgba(51, 65, 85, 0.56), rgba(15, 23, 42, 0.45));
-      backdrop-filter: blur(18px) saturate(160%);
-      -webkit-backdrop-filter: blur(18px) saturate(160%);
+      background: linear-gradient(145deg, rgba(51, 65, 85, 0.32), rgba(15, 23, 42, 0.24));
+      backdrop-filter: blur(0.8px);
+      -webkit-backdrop-filter: blur(0.8px);
       color: #e2e8f0;
       box-shadow:
-        inset 0 1px 1px rgba(255, 255, 255, 0.32),
-        0 6px 14px rgba(2, 6, 23, 0.32);
+        inset 0 1.5px 2px rgba(255, 255, 255, 0.38),
+        0 6px 14px rgba(2, 6, 23, 0.28);
       position: relative;
       z-index: 1;
     }
 
     .topbar-user {
       display: flex;
-      align-items: center;
-      justify-content: space-between;
+      flex-direction: column;
       gap: 10px;
-      padding: 12px 14px;
-      border-radius: 18px;
-      background: rgba(15, 23, 42, 0.52);
-      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 13px 15px;
+      border-radius: 20px;
+      background: rgba(15, 23, 42, 0.28);
+      backdrop-filter: blur(0.8px);
+      -webkit-backdrop-filter: blur(0.8px);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      box-shadow: inset 0 1.5px 2px rgba(255, 255, 255, 0.32);
       margin-bottom: 14px;
       position: relative;
       z-index: 1;
+    }
+
+    .topbar-info {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      width: 100%;
     }
 
     .topbar-nama {
       font-size: 14px;
       font-weight: 800;
       color: #f8fafc;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .topbar-detail {
       font-size: 12px;
       font-weight: 700;
-      color: #94a3b8;
+      color: #cbd5e1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .topbar-aksi {
       display: flex;
       gap: 8px;
-      flex-shrink: 0;
+      width: 100%;
     }
 
     .btn-kecil {
-      padding: 8px 11px;
-      border-radius: 12px;
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      background: rgba(51, 65, 85, 0.65);
+      flex: 1;
+      padding: 9px 11px;
+      border-radius: 13px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      background: rgba(51, 65, 85, 0.38);
+      backdrop-filter: blur(0.8px);
+      -webkit-backdrop-filter: blur(0.8px);
       color: #e2e8f0;
       font-size: 12px;
       font-weight: 800;
       cursor: pointer;
+      white-space: nowrap;
+      box-shadow: inset 0 1px 1.5px rgba(255, 255, 255, 0.32);
     }
 
     .btn-keluar {
-      background: rgba(127, 29, 29, 0.55);
+      background: rgba(127, 29, 29, 0.36);
       color: #fca5a5;
-      border-color: rgba(248, 113, 113, 0.35);
+      border-color: rgba(248, 113, 113, 0.38);
     }
 
     label {
@@ -211,19 +271,20 @@
       color: #e2e8f0;
       position: relative;
       z-index: 1;
+      white-space: nowrap;
     }
 
     input, select, textarea {
       width: 100%;
       padding: 15px 16px;
       margin-top: 9px;
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      border-radius: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 20px;
       font-size: 15px;
       outline: none;
-      background: linear-gradient(145deg, rgba(30, 41, 59, 0.68), rgba(15, 23, 42, 0.64));
-      backdrop-filter: blur(20px) saturate(160%);
-      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      background: linear-gradient(145deg, rgba(30, 41, 59, 0.34), rgba(15, 23, 42, 0.28));
+      backdrop-filter: blur(0.8px) saturate(120%);
+      -webkit-backdrop-filter: blur(0.8px) saturate(120%);
       color: #f8fafc;
       caret-color: #38bdf8;
       user-select: text;
@@ -231,9 +292,9 @@
       -moz-user-select: text;
       -ms-user-select: text;
       box-shadow:
-        inset 0 1.5px 1px rgba(255, 255, 255, 0.22),
-        inset 0 -2px 6px rgba(2, 6, 23, 0.45),
-        0 6px 16px rgba(2, 6, 23, 0.28);
+        inset 0 1.5px 2px rgba(255, 255, 255, 0.36),
+        inset 0 -1.5px 3px rgba(255, 255, 255, 0.14),
+        0 6px 16px rgba(2, 6, 23, 0.24);
       transition: 0.22s ease;
       position: relative;
       z-index: 1;
@@ -248,13 +309,13 @@
     select:focus, select:active,
     textarea:focus, textarea:active {
       outline: none;
-      border-color: rgba(125, 211, 252, 0.75);
-      background: linear-gradient(145deg, rgba(30, 41, 59, 0.78), rgba(15, 23, 42, 0.74));
+      border-color: rgba(125, 211, 252, 0.8);
+      background: linear-gradient(145deg, rgba(30, 41, 59, 0.44), rgba(15, 23, 42, 0.38));
       color: #f8fafc;
       box-shadow:
-        inset 0 1.5px 1px rgba(255, 255, 255, 0.28),
-        0 0 0 3px rgba(56, 189, 248, 0.22),
-        0 0 20px rgba(56, 189, 248, 0.26);
+        inset 0 1.5px 2px rgba(255, 255, 255, 0.45),
+        0 0 0 3px rgba(56, 189, 248, 0.2),
+        0 0 20px rgba(56, 189, 248, 0.24);
     }
 
     input:-webkit-autofill,
@@ -263,13 +324,40 @@
     textarea:-webkit-autofill,
     textarea:-webkit-autofill:focus {
       -webkit-text-fill-color: #f8fafc;
-      -webkit-box-shadow: 0 0 0 1000px rgba(15, 23, 42, 0.85) inset;
+      -webkit-box-shadow: 0 0 0 1000px rgba(15, 23, 42, 0.72) inset;
       transition: background-color 9999s ease-in-out 0s;
     }
 
     textarea {
       height: 90px;
       resize: vertical;
+    }
+
+    /* KOLOM ALASAN DENGAN TIRAI TURUN HALUS (GRID 0fr -> 1fr) */
+    .kolom-alasan-tirai {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transition:
+        grid-template-rows 0.52s cubic-bezier(0.25, 1, 0.5, 1),
+        opacity 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+      position: relative;
+      z-index: 1;
+    }
+
+    .kolom-alasan-tirai.buka {
+      grid-template-rows: 1fr;
+      opacity: 1;
+    }
+
+    .kolom-alasan-isi {
+      overflow: hidden;
+      transform: translate3d(0, -12px, 0);
+      transition: transform 0.52s cubic-bezier(0.25, 1, 0.5, 1);
+    }
+
+    .kolom-alasan-tirai.buka .kolom-alasan-isi {
+      transform: translate3d(0, 0, 0);
     }
 
     .link-ubah-pw {
@@ -287,6 +375,7 @@
       font-weight: 700;
       cursor: pointer;
       text-decoration: underline;
+      white-space: nowrap;
     }
 
     .panel-ubah-pw {
@@ -294,8 +383,11 @@
       margin-top: 14px;
       padding: 16px;
       border-radius: 20px;
-      background: rgba(15, 23, 42, 0.55);
-      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(15, 23, 42, 0.28);
+      backdrop-filter: blur(0.8px);
+      -webkit-backdrop-filter: blur(0.8px);
+      border: 1px solid rgba(255, 255, 255, 0.26);
+      box-shadow: inset 0 1.5px 2px rgba(255, 255, 255, 0.3);
       position: relative;
       z-index: 1;
     }
@@ -317,9 +409,9 @@
       font-size: 14.5px;
       cursor: pointer;
       color: white;
-      opacity: 0.8;
-      backdrop-filter: blur(16px) saturate(165%);
-      -webkit-backdrop-filter: blur(16px) saturate(165%);
+      opacity: 0.82;
+      backdrop-filter: blur(0.8px) saturate(130%);
+      -webkit-backdrop-filter: blur(0.8px) saturate(130%);
       transition: all 0.22s ease;
       position: relative;
       overflow: hidden;
@@ -328,6 +420,7 @@
       justify-content: center;
       gap: 6px;
       text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+      white-space: nowrap;
     }
 
     .status-btn::before {
@@ -425,16 +518,25 @@
     }
     .sakit.active { animation: glowSakit 2.2s ease-in-out infinite; }
 
+    /* TOMBOL KIRIM + EFEK MENYEMPIT JADI LINGKARAN CEKLIS HIJAU */
+    .btn-kirim-wrap {
+      display: flex;
+      justify-content: center;
+      margin-top: 28px;
+      position: relative;
+      z-index: 1;
+    }
+
     .kirim-btn {
       width: 100%;
-      margin-top: 28px;
-      padding: 17px;
-      background: linear-gradient(135deg, rgba(56, 189, 248, 0.86), rgba(129, 140, 248, 0.88) 65%, rgba(45, 212, 191, 0.86));
+      height: 56px;
+      padding: 0 18px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.84), rgba(129, 140, 248, 0.86) 65%, rgba(45, 212, 191, 0.84));
       background-size: 150% 150%;
-      backdrop-filter: blur(18px) saturate(170%);
-      -webkit-backdrop-filter: blur(18px) saturate(170%);
+      backdrop-filter: blur(0.8px) saturate(140%);
+      -webkit-backdrop-filter: blur(0.8px) saturate(140%);
       color: white;
-      border: 1px solid rgba(255, 255, 255, 0.38);
+      border: 1px solid rgba(255, 255, 255, 0.42);
       border-radius: 19px;
       font-size: 17px;
       font-weight: 800;
@@ -443,15 +545,21 @@
       align-items: center;
       justify-content: center;
       gap: 10px;
-      transition: all 0.25s ease;
+      transition:
+        width 0.45s cubic-bezier(0.25, 1, 0.5, 1),
+        border-radius 0.45s cubic-bezier(0.25, 1, 0.5, 1),
+        background 0.35s ease,
+        box-shadow 0.35s ease,
+        transform 0.25s ease;
       position: relative;
       overflow: hidden;
       box-shadow:
-        0 10px 26px rgba(99, 102, 241, 0.38),
-        0 6px 18px rgba(56, 189, 248, 0.32),
-        inset 0 2px 1.5px rgba(255, 255, 255, 0.52),
-        inset 0 -2px 5px rgba(0, 0, 0, 0.22);
+        0 10px 26px rgba(99, 102, 241, 0.36),
+        0 6px 18px rgba(56, 189, 248, 0.3),
+        inset 0 2px 1.5px rgba(255, 255, 255, 0.54),
+        inset 0 -2px 5px rgba(0, 0, 0, 0.2);
       z-index: 1;
+      white-space: nowrap;
     }
 
     .kirim-btn::after {
@@ -475,8 +583,56 @@
     }
 
     .kirim-btn:disabled {
-      opacity: 0.75;
+      opacity: 0.92;
       cursor: not-allowed;
+    }
+
+    .kirim-btn.sukses-lingkaran {
+      width: 56px;
+      height: 56px;
+      padding: 0;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      border-color: rgba(255, 255, 255, 0.72);
+      box-shadow:
+        0 10px 26px rgba(34, 197, 94, 0.55),
+        0 0 24px rgba(74, 222, 128, 0.55),
+        inset 0 2px 2px rgba(255, 255, 255, 0.6);
+      opacity: 1 !important;
+    }
+
+    .kirim-btn.sukses-lingkaran #btnText,
+    .kirim-btn.sukses-lingkaran .spinner {
+      display: none !important;
+    }
+
+    .ikon-ceklis {
+      width: 28px;
+      height: 28px;
+      display: none;
+      position: relative;
+      z-index: 2;
+    }
+
+    .kirim-btn.sukses-lingkaran .ikon-ceklis {
+      display: block;
+    }
+
+    .ikon-ceklis path {
+      stroke: #ffffff;
+      stroke-width: 3.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+      stroke-dasharray: 40;
+      stroke-dashoffset: 40;
+      animation: gambarCeklis 0.45s cubic-bezier(0.25, 1, 0.5, 1) 0.16s forwards;
+    }
+
+    @keyframes gambarCeklis {
+      to {
+        stroke-dashoffset: 0;
+      }
     }
 
     .spinner {
@@ -489,6 +645,7 @@
       display: none;
       position: relative;
       z-index: 1;
+      flex-shrink: 0;
     }
 
     .loading .spinner {
@@ -506,22 +663,22 @@
       display: none;
       padding: 13px;
       border-radius: 16px;
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
+      backdrop-filter: blur(0.8px);
+      -webkit-backdrop-filter: blur(0.8px);
       position: relative;
       z-index: 1;
     }
 
     .sukses {
       color: #86efac;
-      background: rgba(20, 83, 45, 0.55);
-      border: 1px solid rgba(74, 222, 128, 0.35);
+      background: rgba(20, 83, 45, 0.42);
+      border: 1px solid rgba(74, 222, 128, 0.4);
     }
 
     .gagal {
       color: #fca5a5;
-      background: rgba(127, 29, 29, 0.55);
-      border: 1px solid rgba(248, 113, 113, 0.35);
+      background: rgba(127, 29, 29, 0.42);
+      border: 1px solid rgba(248, 113, 113, 0.4);
     }
 
     /* KARTU DAFTAR YANG SUDAH MENGISI ABSENSI DI BAWAH FORM */
@@ -531,36 +688,42 @@
       max-width: 500px;
       margin: 18px auto 0;
       background: linear-gradient(
-        145deg,
-        rgba(30, 41, 59, 0.54) 0%,
-        rgba(15, 23, 42, 0.42) 60%,
-        rgba(56, 189, 248, 0.16) 100%
+        155deg,
+        rgba(30, 41, 59, 0.24) 0%,
+        rgba(15, 23, 42, 0.16) 60%,
+        rgba(56, 189, 248, 0.08) 100%
       );
-      backdrop-filter: blur(26px) saturate(175%) contrast(1.06);
-      -webkit-backdrop-filter: blur(26px) saturate(175%) contrast(1.06);
+      backdrop-filter: blur(1.2px) saturate(125%);
+      -webkit-backdrop-filter: blur(1.2px) saturate(125%);
       padding: 22px 22px;
-      border-radius: 28px;
-      border: 1px solid rgba(255, 255, 255, 0.26);
+      border-radius: 30px;
+      border: 1px solid rgba(255, 255, 255, 0.32);
       box-shadow:
-        0 20px 44px rgba(2, 6, 23, 0.62),
-        inset 0 1.5px 1px rgba(255, 255, 255, 0.38),
-        inset 0 -2px 8px rgba(2, 6, 23, 0.45);
+        0 18px 40px rgba(2, 6, 23, 0.48),
+        inset 0 2px 3px rgba(255, 255, 255, 0.45),
+        inset 1.5px 0 2px rgba(186, 230, 253, 0.22),
+        inset -1.5px 0 2px rgba(129, 140, 248, 0.2);
       overflow: hidden;
     }
 
     .rekap-card::before {
       content: "";
       position: absolute;
-      top: -20%;
-      left: -20%;
-      width: 140%;
-      height: 55%;
-      border-radius: 50%;
-      background: radial-gradient(
-        ellipse at center,
-        rgba(255, 255, 255, 0.2),
-        transparent 72%
+      inset: -1px;
+      border-radius: 30px;
+      padding: 1.5px;
+      background: linear-gradient(
+        135deg,
+        rgba(255, 255, 255, 0.65) 0%,
+        rgba(125, 211, 252, 0.22) 35%,
+        rgba(255, 255, 255, 0.05) 60%,
+        rgba(165, 180, 252, 0.28) 100%
       );
+      -webkit-mask:
+        linear-gradient(#fff 0 0) content-box,
+        linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
       pointer-events: none;
     }
 
@@ -571,6 +734,7 @@
       margin-bottom: 12px;
       position: relative;
       z-index: 1;
+      white-space: nowrap;
     }
 
     .rekap-list {
@@ -587,10 +751,12 @@
       justify-content: space-between;
       gap: 10px;
       padding: 10px 14px;
-      border-radius: 15px;
-      background: linear-gradient(145deg, rgba(51, 65, 85, 0.46), rgba(15, 23, 42, 0.42));
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.22);
+      border-radius: 16px;
+      background: linear-gradient(145deg, rgba(51, 65, 85, 0.3), rgba(15, 23, 42, 0.24));
+      backdrop-filter: blur(0.8px);
+      -webkit-backdrop-filter: blur(0.8px);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: inset 0 1px 1.5px rgba(255, 255, 255, 0.28);
       font-size: 14px;
       font-weight: 700;
       color: #f1f5f9;
@@ -608,6 +774,7 @@
       color: #7dd3fc;
       font-weight: 800;
       flex-shrink: 0;
+      white-space: nowrap;
     }
 
     .rekap-nama {
@@ -672,7 +839,7 @@
   <div class="bg-vignette"></div>
 
   <!-- TAHAP 1: HALAMAN LOGIN (TANPA DAFTAR HADIR) -->
-  <div id="halamanLogin" class="container">
+  <div id="halamanLogin" class="container tirai-kartu">
     <h2>Login OSIS</h2>
     <p class="subjudul">Masukkan NIS dan Password untuk masuk ke form absensi</p>
 
@@ -693,28 +860,32 @@
       <label>Password Baru</label>
       <input type="password" id="pwBaruLogin" placeholder="Minimal 4 karakter">
 
-      <button type="button" class="kirim-btn" id="btnUbahPwLogin" style="margin-top:16px; padding:13px; font-size:15px;" onclick="kirimUbahPassword('login')">
-        <span class="spinner"></span>
-        <span id="btnUbahPwLoginText">Simpan Password Baru</span>
-      </button>
+      <div class="btn-kirim-wrap" style="margin-top:16px;">
+        <button type="button" class="kirim-btn" id="btnUbahPwLogin" style="height:48px; font-size:15px;" onclick="kirimUbahPassword('login')">
+          <span class="spinner"></span>
+          <span id="btnUbahPwLoginText">Simpan Password Baru</span>
+        </button>
+      </div>
       <div class="pesan" id="pesanUbahPwLogin"></div>
     </div>
 
-    <button type="button" class="kirim-btn" id="btnLogin" onclick="prosesLogin()">
-      <span class="spinner"></span>
-      <span id="btnLoginText">Masuk</span>
-    </button>
+    <div class="btn-kirim-wrap">
+      <button type="button" class="kirim-btn" id="btnLogin" onclick="prosesLogin()">
+        <span class="spinner"></span>
+        <span id="btnLoginText">Masuk</span>
+      </button>
+    </div>
 
     <div class="pesan" id="pesanLogin"></div>
   </div>
 
   <!-- TAHAP 2: HALAMAN FORM ABSENSI + DAFTAR DI BAWAHNYA -->
   <div id="halamanAbsensi" class="hidden">
-    <div class="container">
+    <div class="container tirai-kartu">
       <h2>Absensi OSIS</h2>
 
       <div class="topbar-user">
-        <div>
+        <div class="topbar-info">
           <div class="topbar-nama" id="userNama">-</div>
           <div class="topbar-detail" id="userDetail">-</div>
         </div>
@@ -733,10 +904,12 @@
         <label>Password Baru</label>
         <input type="password" id="pwBaruAbsen" placeholder="Minimal 4 karakter">
 
-        <button type="button" class="kirim-btn" id="btnUbahPwAbsen" style="margin-top:16px; padding:13px; font-size:15px;" onclick="kirimUbahPassword('absen')">
-          <span class="spinner"></span>
-          <span id="btnUbahPwAbsenText">Simpan Password Baru</span>
-        </button>
+        <div class="btn-kirim-wrap" style="margin-top:16px;">
+          <button type="button" class="kirim-btn" id="btnUbahPwAbsen" style="height:48px; font-size:15px;" onclick="kirimUbahPassword('absen')">
+            <span class="spinner"></span>
+            <span id="btnUbahPwAbsenText">Simpan Password Baru</span>
+          </button>
+        </div>
         <div class="pesan" id="pesanUbahPwAbsen"></div>
       </div>
 
@@ -747,20 +920,27 @@
         <button type="button" class="status-btn sakit" data-status="Sakit" onclick="pilihStatus(this)">Sakit</button>
       </div>
 
-      <div id="kolomAlasan" style="display:none;">
-        <label>Alasan</label>
-        <textarea id="alasan" placeholder="Tulis alasan kamu..."></textarea>
+      <div id="kolomAlasan" class="kolom-alasan-tirai">
+        <div class="kolom-alasan-isi">
+          <label>Alasan</label>
+          <textarea id="alasan" placeholder="Tulis alasan kamu..."></textarea>
+        </div>
       </div>
 
-      <button type="button" class="kirim-btn" id="btnKirim" onclick="kirimData()">
-        <span class="spinner"></span>
-        <span id="btnText">Kirim Absensi</span>
-      </button>
+      <div class="btn-kirim-wrap">
+        <button type="button" class="kirim-btn" id="btnKirim" onclick="kirimData()">
+          <span class="spinner"></span>
+          <span id="btnText">Kirim Absensi</span>
+          <svg class="ikon-ceklis" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 13l4 4L19 7" />
+          </svg>
+        </button>
+      </div>
 
       <div class="pesan" id="pesan"></div>
     </div>
 
-    <div class="rekap-card">
+    <div class="rekap-card tirai-kartu">
       <div class="rekap-judul">Sudah Mengisi Absensi</div>
       <div class="rekap-list" id="daftarSudahAbsen">
         <div class="rekap-kosong">Belum ada yang mengisi absensi hari ini.</div>
@@ -971,11 +1151,12 @@
       if (!isEditableField(e.target)) e.preventDefault();
     });
 
-    let akunTerverifikasi = null; // { nis, password, namaLengkap, jabatan }
+    let akunTerverifikasi = null;
     const URL_SCRIPT = "https://script.google.com/macros/s/AKfycbz4jCLUQfewcTVjoNUYH5E7xi0vd-vx9C646mjVCte3WF4iU5mr1F9Q2ceY3h8d9AdC/exec";
     let statusTerpilih = "";
     let sedangMengirim = false;
     let daftarSudahAbsen = [];
+    let resetBtnTimer = null;
 
     const NAMA_HARI = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
     const NAMA_BULAN = [
@@ -1039,12 +1220,24 @@
           document.getElementById("userDetail").textContent = `${akunTerverifikasi.nis} • ${akunTerverifikasi.jabatan}`;
           document.getElementById("pesan").style.display = "none";
 
-          // Pindah dari halaman login ke halaman form absensi
-          document.getElementById("halamanLogin").classList.add("hidden");
-          document.getElementById("halamanAbsensi").classList.remove("hidden");
+          const loginEl = document.getElementById("halamanLogin");
+          const absenEl = document.getElementById("halamanAbsensi");
+          const kartuAbsen = absenEl.querySelectorAll(".tirai-kartu");
 
-          // Baru muat daftar yang hadir setelah masuk halaman absensi
-          muatDaftarHariIni();
+          requestAnimationFrame(() => {
+            loginEl.classList.add("tirai-tutup-atas");
+          });
+
+          setTimeout(() => {
+            loginEl.classList.add("hidden");
+            absenEl.classList.remove("hidden");
+            kartuAbsen.forEach(k => {
+              k.classList.remove("tirai-buka-bawah");
+              void k.offsetWidth;
+              k.classList.add("tirai-buka-bawah");
+            });
+            muatDaftarHariIni();
+          }, 520);
         } else {
           tampilkanPesan("pesanLogin", (hasil && hasil.pesan) || "NIS atau Password salah!", "gagal");
         }
@@ -1062,11 +1255,23 @@
       statusTerpilih = "";
       document.getElementById("loginPassword").value = "";
       document.getElementById("alasan").value = "";
-      document.getElementById("kolomAlasan").style.display = "none";
+      document.getElementById("kolomAlasan").classList.remove("buka");
       document.getElementById("panelUbahPwAbsen").style.display = "none";
       document.querySelectorAll(".status-btn").forEach(b => b.classList.remove("active"));
-      document.getElementById("halamanAbsensi").classList.add("hidden");
-      document.getElementById("halamanLogin").classList.remove("hidden");
+
+      const btnKirim = document.getElementById("btnKirim");
+      btnKirim.classList.remove("sukses-lingkaran");
+      btnKirim.disabled = false;
+      if (resetBtnTimer) clearTimeout(resetBtnTimer);
+
+      const loginEl = document.getElementById("halamanLogin");
+      const absenEl = document.getElementById("halamanAbsensi");
+      absenEl.classList.add("hidden");
+      absenEl.querySelectorAll(".tirai-kartu").forEach(k => k.classList.remove("tirai-buka-bawah"));
+      loginEl.classList.remove("hidden");
+      requestAnimationFrame(() => {
+        loginEl.classList.remove("tirai-tutup-atas");
+      });
     }
 
     async function kirimUbahPassword(konteks) {
@@ -1136,9 +1341,12 @@
       statusTerpilih = btn.dataset.status;
 
       const perluAlasan = (statusTerpilih === "Izin" || statusTerpilih === "Sakit");
-      document.getElementById("kolomAlasan").style.display = perluAlasan ? "block" : "none";
+      const kolomAlasan = document.getElementById("kolomAlasan");
 
-      if (!perluAlasan) {
+      if (perluAlasan) {
+        kolomAlasan.classList.add("buka");
+      } else {
+        kolomAlasan.classList.remove("buka");
         document.getElementById("alasan").value = "";
       }
     }
@@ -1252,9 +1460,12 @@
 
       sedangMengirim = true;
       btnKirim.disabled = true;
+      btnKirim.classList.remove("sukses-lingkaran");
       btnKirim.classList.add("loading");
       btnText.textContent = "Mengirim...";
       document.getElementById("pesan").style.display = "none";
+
+      let berhasil = false;
 
       try {
         const res = await fetch(URL_SCRIPT, {
@@ -1274,12 +1485,23 @@
 
         const hasil = await res.json();
         if (hasil && hasil.sukses) {
+          berhasil = true;
           tampilkanPesan("pesan", hasil.pesan || "Berhasil! Absensi kamu sudah terkirim", "sukses");
           alasanInput.value = "";
-          document.getElementById("kolomAlasan").style.display = "none";
+          document.getElementById("kolomAlasan").classList.remove("buka");
           document.querySelectorAll(".status-btn").forEach(b => b.classList.remove("active"));
           statusTerpilih = "";
+
+          btnKirim.classList.remove("loading");
+          btnKirim.classList.add("sukses-lingkaran");
           muatDaftarHariIni();
+
+          if (resetBtnTimer) clearTimeout(resetBtnTimer);
+          resetBtnTimer = setTimeout(() => {
+            btnKirim.classList.remove("sukses-lingkaran");
+            btnKirim.disabled = false;
+            btnText.textContent = "Kirim Absensi";
+          }, 2600);
         } else {
           tampilkanPesan("pesan", (hasil && hasil.pesan) || "Pengiriman ditolak oleh server.", "gagal");
         }
@@ -1287,9 +1509,11 @@
         tampilkanPesan("pesan", "Gagal kirim, periksa koneksi atau respons server lalu coba lagi ya", "gagal");
       } finally {
         sedangMengirim = false;
-        btnKirim.disabled = false;
-        btnKirim.classList.remove("loading");
-        btnText.textContent = "Kirim Absensi";
+        if (!berhasil) {
+          btnKirim.disabled = false;
+          btnKirim.classList.remove("loading");
+          btnText.textContent = "Kirim Absensi";
+        }
       }
     }
   </script>
