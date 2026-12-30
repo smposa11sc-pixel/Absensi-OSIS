@@ -677,7 +677,7 @@
     <p class="subjudul">Masukkan NIS dan Password untuk masuk ke form absensi</p>
 
     <label>NIS</label>
-    <input type="text" id="loginNis" placeholder="Contoh: 2526-07-082">
+    <input type="text" id="loginNis" placeholder="2526/2627-07-">
 
     <label>Password</label>
     <input type="password" id="loginPassword" placeholder="Masukkan password kamu">
@@ -971,8 +971,8 @@
       if (!isEditableField(e.target)) e.preventDefault();
     });
 
-    const URL_SCRIPT = "https://script.google.com/macros/s/AKfycbyD0wk8tWdg6oqKYO4KokdAyNFHNwN3VIWOL_KSVSXtcxWxs8aKBDY_61f5BzHNCyfP/exec";
     let akunTerverifikasi = null; // { nis, password, namaLengkap, jabatan }
+    const URL_SCRIPT = "https://script.google.com/macros/s/AKfycbz4jCLUQfewcTVjoNUYH5E7xi0vd-vx9C646mjVCte3WF4iU5mr1F9Q2ceY3h8d9AdC/exec";
     let statusTerpilih = "";
     let sedangMengirim = false;
     let daftarSudahAbsen = [];
